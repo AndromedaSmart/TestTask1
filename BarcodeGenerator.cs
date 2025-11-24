@@ -4,6 +4,10 @@ using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Drawing.Processing;
+using ZXing;
+using ZXing.Common;
+using ZXing.Datamatrix;
+using ZXing.Datamatrix.Encoder;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
 
@@ -35,7 +39,6 @@ namespace BarcodeGenerator
             {
                 num++;
                 string result = num.ToString("F0").PadLeft(20, '0');
-                // Обрезаем до 20 цифр, если получилось больше
                 if (result.Length > 20)
                 {
                     result = result.Substring(result.Length - 20);
@@ -50,41 +53,50 @@ namespace BarcodeGenerator
         /// </summary>
         public string GenerateDataMatrixImage(string code)
         {
-            // Используем ImageSharp для генерации упрощенного Data Matrix
-            // В продакшн-версии рекомендуется использовать специализированную библиотеку
-            return CreateSimpleBarcodeImage(code);
+            return CreateDataMatrixImage(code);
         }
 
         /// <summary>
-        /// Создает изображение Data Matrix штрих-кода.
+        /// Создает корректное Data Matrix изображение с использованием ZXing.
         /// </summary>
-        private string CreateSimpleBarcodeImage(string code)
+        private string CreateDataMatrixImage(string code)
         {
-            int size = 200;
-            using (var image = new Image<Rgba32>(size, size))
+            var writer = new DataMatrixWriter();
+            var hints = new System.Collections.Generic.Dictionary<EncodeHintType, object>
             {
-                // Рисуем упрощенный паттерн на основе хэша кода
-                var hash = code.GetHashCode();
-                int cellSize = size / 20;
-                Random rnd = new Random(hash);
-                
+                { EncodeHintType.DATA_MATRIX_SHAPE, SymbolShapeHint.FORCE_SQUARE },
+                { EncodeHintType.MARGIN, 0 }
+            };
+
+            BitMatrix matrix = writer.encode(code, BarcodeFormat.DATA_MATRIX, 0, 0, hints);
+
+            int moduleSize = 8;
+            int quietZoneModules = 4;
+            int width = matrix.Width;
+            int height = matrix.Height;
+
+            int imageWidth = (width + (quietZoneModules * 2)) * moduleSize;
+            int imageHeight = (height + (quietZoneModules * 2)) * moduleSize;
+
+            using (var image = new Image<Rgba32>(imageWidth, imageHeight, Color.White))
+            {
                 image.Mutate(ctx =>
                 {
-                    ctx.BackgroundColor(Color.White);
-                    
-                    for (int i = 0; i < 20; i++)
+                    for (int y = 0; y < height; y++)
                     {
-                        for (int j = 0; j < 20; j++)
+                        for (int x = 0; x < width; x++)
                         {
-                            if (rnd.Next(2) == 0)
+                            if (matrix[x, y])
                             {
-                                var rect = new SixLabors.ImageSharp.Rectangle(j * cellSize, i * cellSize, cellSize, cellSize);
+                                int drawX = (x + quietZoneModules) * moduleSize;
+                                int drawY = (y + quietZoneModules) * moduleSize;
+                                var rect = new SixLabors.ImageSharp.Rectangle(drawX, drawY, moduleSize, moduleSize);
                                 ctx.Fill(Color.Black, new SixLabors.ImageSharp.Drawing.RectangularPolygon(rect));
                             }
                         }
                     }
                 });
-                
+
                 string imagePath = Path.Combine(outputDir, $"datamatrix_{code}.png");
                 image.SaveAsPng(imagePath);
                 return imagePath;
@@ -107,19 +119,22 @@ namespace BarcodeGenerator
                     
                     document.Open();
                     
-                    // Добавляем код
-                    iTextSharp.text.Font font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 16f);
-                    Paragraph codeParagraph = new Paragraph($"Code: {code}", font);
-                    document.Add(codeParagraph);
-                    
-                    // Добавляем штрих-код
+                    iTextSharp.text.Image? img = null;
                     if (File.Exists(barcodeImagePath))
                     {
-                        iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(barcodeImagePath);
+                        img = iTextSharp.text.Image.GetInstance(barcodeImagePath);
                         img.ScaleToFit(200, 200);
-                        img.Alignment = Element.ALIGN_LEFT;
+                        img.Alignment = Element.ALIGN_CENTER;
                         document.Add(img);
                     }
+
+                    iTextSharp.text.Font font = FontFactory.GetFont(FontFactory.HELVETICA, 18f);
+                    Paragraph codeParagraph = new Paragraph(code, font)
+                    {
+                        Alignment = Element.ALIGN_CENTER,
+                        SpacingBefore = 12f
+                    };
+                    document.Add(codeParagraph);
                     
                     document.Close();
                 }
@@ -128,7 +143,7 @@ namespace BarcodeGenerator
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Warning: Could not create PDF: {ex.Message}");
+                Console.WriteLine($"Ошибка: невозможно создать PDF: {ex.Message}");
                 return string.Empty;
             }
         }
@@ -141,18 +156,15 @@ namespace BarcodeGenerator
             Console.WriteLine($"\n--- Итерация {iteration} ---");
             Console.WriteLine($"Обработка кода: {code}");
             
-            // Генерируем Data Matrix изображение
             string imagePath = GenerateDataMatrixImage(code);
             Console.WriteLine($"Сгенерировано изображение штрих-кода: {imagePath}");
             
-            // Генерируем PDF для печати
             string pdfPath = GeneratePdf(code, imagePath);
             if (!string.IsNullOrEmpty(pdfPath))
             {
                 Console.WriteLine($"Сгенерирован PDF для печати: {pdfPath}");
             }
             
-            // Инкрементируем код для следующей итерации
             return Increment20DigitCode(code);
         }
 
@@ -164,7 +176,6 @@ namespace BarcodeGenerator
             string currentCode = initialCode;
             Console.WriteLine($"Файлы будут сохранены в: {Path.GetFullPath(outputDir)}");
             
-            // Обрабатываем итерации
             for (int i = 0; i < numIterations; i++)
             {
                 currentCode = ProcessIteration(currentCode, i + 1);

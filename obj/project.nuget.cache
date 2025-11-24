@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "PvDMfhqc8eIhixXbsAVDbKolabk/WKs3tbZ08hEJcvSZeTsSKO9Bm1tb5SuQwSGH6CUW/YR8sfWVNYaOqnl7NA==",
+  "dgSpecHash": "ALghWe1Dy+2vJLOsbVYyBiipM4Npxv4ei53zn4BE6CdaoQYzfDwSskyFO616liGB6P9phIZZddzOqRNX4GAZ6Q==",
   "success": true,
   "projectFilePath": "/Users/andreysorokin/Desktop/TestTask1/BarcodeGenerator.csproj",
   "expectedPackageFiles": [
@@ -8,7 +8,8 @@
     "/Users/andreysorokin/.nuget/packages/itextsharp/5.5.13.3/itextsharp.5.5.13.3.nupkg.sha512",
     "/Users/andreysorokin/.nuget/packages/sixlabors.fonts/1.0.0/sixlabors.fonts.1.0.0.nupkg.sha512",
     "/Users/andreysorokin/.nuget/packages/sixlabors.imagesharp/3.1.5/sixlabors.imagesharp.3.1.5.nupkg.sha512",
-    "/Users/andreysorokin/.nuget/packages/sixlabors.imagesharp.drawing/1.0.0/sixlabors.imagesharp.drawing.1.0.0.nupkg.sha512"
+    "/Users/andreysorokin/.nuget/packages/sixlabors.imagesharp.drawing/1.0.0/sixlabors.imagesharp.drawing.1.0.0.nupkg.sha512",
+    "/Users/andreysorokin/.nuget/packages/zxing.net/0.16.9/zxing.net.0.16.9.nupkg.sha512"
   ],
   "logs": [
     {

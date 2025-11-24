@@ -19,3 +19,4 @@
 /Users/andreysorokin/Desktop/TestTask1/bin/Debug/net7.0/SixLabors.Fonts.dll
 /Users/andreysorokin/Desktop/TestTask1/bin/Debug/net7.0/SixLabors.ImageSharp.dll
 /Users/andreysorokin/Desktop/TestTask1/bin/Debug/net7.0/SixLabors.ImageSharp.Drawing.dll
+/Users/andreysorokin/Desktop/TestTask1/bin/Debug/net7.0/zxing.dll
