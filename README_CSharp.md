@@ -58,3 +58,5 @@ dotnet run
 - `BarcodeGenerator.cs` - основной класс с логикой генерации
 - `Program.cs` - точка входа приложения
 - `BarcodeGenerator.csproj` - файл проекта с зависимостями
+
+
